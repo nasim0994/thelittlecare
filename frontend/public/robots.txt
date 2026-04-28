@@ -1,0 +1,9 @@
+# *
+User-agent: *
+Allow: /
+
+# Host
+Host: https://thelittlecare.com
+
+# Sitemaps
+Sitemap: https://thelittlecare.com/sitemap.xml

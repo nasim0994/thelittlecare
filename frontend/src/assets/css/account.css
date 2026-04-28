@@ -1,0 +1,69 @@
+.account_sidebar {
+  width: 300px;
+}
+
+.account_content {
+  width: calc(100% - 300px);
+}
+
+.account_sidebar ul li a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 4px;
+
+  transition: all 0.3s ease;
+}
+
+.account_sidebar ul li a:hover,
+.account_sidebar ul li a.active {
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+
+.account_sidebar ul li a i {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media only screen and (max-width: 400px) {
+  .menu_wrap {
+    width: 90% !important;
+  }
+
+  .account_sidebar {
+    width: 90% !important;
+  }
+
+  .admin_sidebar {
+    width: 90% !important;
+  }
+}
+
+@media only screen and (max-width: 1024px) {
+  .account_sidebar {
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    transform: translateX(-100%);
+    z-index: 9999;
+    background: var(--base100);
+    transition: all 0.3s ease;
+  }
+
+  .account_sidebar_show {
+    transform: translateX(0%);
+  }
+
+  .account_content {
+    width: 100%;
+  }
+}

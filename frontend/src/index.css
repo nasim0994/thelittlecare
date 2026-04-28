@@ -1,0 +1,416 @@
+@import url("https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap");
+
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-base-100: var(--base-100);
+  --color-neutral: var(--neutral);
+  --color-neutral-content: var(--neutral-content);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --sidebar: var(--sidebar);
+  --sidebar-foreground: var(--sidebar-foreground);
+  --sidebar-primary: var(--sidebar-primary);
+  --sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --sidebar-accent: var(--sidebar-accent);
+  --sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --sidebar-border: var(--sidebar-border);
+  --sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --primary: #83b5ce;
+  --secondary: #f59f9e;
+  --primary-foreground: #ffffff;
+  --secondary-foreground: #ffffff;
+  --accent: #031a2f;
+  --accent-foreground: #ffffff;
+  --base-100: #ffffff;
+  --neutral: #333333;
+  --neutral-content: #4d4d4dec;
+  --main-content-bg: #f6f8fa;
+  --customInput: #dddddd;
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0a;
+  --muted: #f5f5f5;
+  --muted-foreground: #737373;
+  --destructive: #ef4444;
+  --destructive-foreground: #fafafa;
+  --border: #ddddddd4;
+  --input: #e5e5e5;
+  --ring: #0a0a0a;
+  --green: #008000;
+  --chart-1: #ed6d51;
+  --chart-2: #2c9f87;
+  --chart-3: #315c63;
+  --chart-4: #e8cb5f;
+  --chart-5: #f79a4b;
+  --radius: 0.5rem;
+
+  --sidebar: #031a2f;
+  --sidebar-foreground: #fff;
+  --sidebar-primary: #1a1a1e;
+  --sidebar-primary-foreground: #fafafa;
+  --sidebar-accent: #f5f5f6;
+  --sidebar-accent-foreground: #1a1a1e;
+  --sidebar-border: #e2e3eb;
+  --sidebar-ring: #4d9bf6;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-neutral;
+  }
+}
+
+::selection {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Work Sans", serif;
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+.container {
+  max-width: 93% !important;
+  margin: auto;
+}
+
+@media only screen and (min-width: 1300px) {
+  .container {
+    max-width: 1250px !important;
+  }
+}
+
+.no-focus:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  --tw-ring-shadow: none !important;
+}
+
+label {
+  color: var(--neutral-content);
+  font-size: 14px;
+  display: block;
+  margin-bottom: 3px;
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: var(--base-100);
+  border-radius: 4px;
+  padding: 6px 8px;
+  outline: none;
+  font-size: 15px;
+  color: var(--neutral);
+  margin-top: 0px !important;
+}
+
+button {
+  text-align: start;
+  box-shadow: none !important;
+  margin-top: 0px !important;
+  cursor: pointer;
+}
+
+button:focus {
+  outline: none !important;
+}
+
+.active {
+  color: var(--primary);
+}
+
+.primary_btn {
+  background: var(--primary);
+  color: var(--base-100);
+  padding: 7px 20px;
+  border-radius: 4px;
+  border: 1px solid var(--primary);
+  font-size: 15px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  transition: all 0.3s ease;
+}
+
+.primary_btn:hover {
+  color: var(--primary);
+  background: transparent;
+}
+
+.secondary_btn {
+  background: var(--secondary);
+  color: var(--base-100);
+  padding: 7px 20px;
+  border-radius: 4px;
+  border: 1px solid var(--secondary);
+  font-size: 15px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  transition: all 0.3s ease;
+}
+
+.secondary_btn:hover {
+  color: var(--secondary);
+  background: transparent;
+}
+
+/* --------Jodit Editor--------- */
+.h400 .jodit-workplace {
+  height: 400px !important;
+}
+
+.jodit-status-bar {
+  display: none !important;
+}
+
+.content .jodit-wysiwyg {
+  min-height: 80vh !important;
+}
+
+.jodit_200 .jodit-wysiwyg {
+  min-height: 200px !important;
+}
+
+/* -----------------table---------------- */
+table {
+  width: 100%;
+  font-size: 15px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--base-100);
+}
+
+table thead th {
+  background: #dddddd94;
+  padding: 8px 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--neutral);
+  text-transform: uppercase;
+  text-align: start;
+  white-space: nowrap;
+  border-right: 1px solid #dddddd94;
+}
+
+thead th:last-child {
+  border-right: none;
+}
+
+table tbody tr:nth-child(even) {
+  background: #dddddd26;
+}
+
+table tbody td {
+  padding: 8px 10px;
+  text-align: start;
+  border-bottom: 1px solid #dddddd94;
+  border-right: 1px solid #dddddd94;
+}
+
+table tbody td p {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+table tbody tr:last-child td {
+  border-bottom: none !important;
+}
+
+table tfoot tr {
+  border-bottom: 1px solid #dddddd94;
+}
+
+table tfoot tr td {
+  padding: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--neutral);
+  text-transform: uppercase;
+  text-align: start;
+  white-space: nowrap;
+}
+
+table tfoot tr th {
+  padding: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #222;
+  text-transform: uppercase;
+  text-align: start;
+  white-space: nowrap;
+  border-top: 1px solid #dddddd94;
+  border-right: 1px solid #dddddd94;
+}
+
+table tfoot tr:last-child {
+  border-bottom: none;
+}
+
+/* ----------------- */
+.category_dropdown,
+.sub_category_dropdown {
+  @apply z-40 absolute left-full top-0 w-[240px] bg-base-100 shadow;
+
+  display: none;
+  transition: all 0.3s ease;
+}
+
+.category li:hover .category_dropdown {
+  display: block;
+}
+
+.category_dropdown li:hover .sub_category_dropdown {
+  display: block;
+}
+
+/* ---------------------swiper------------------- */
+.swiper-button-next,
+.swiper-button-prev {
+  width: 35px !important;
+  height: 35px !important;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 100%;
+}
+
+.swiper-button-next {
+  right: 0px !important;
+}
+.swiper-button-prev {
+  left: 0px !important;
+}
+
+svg.swiper-navigation-icon {
+  width: 10px !important;
+  color: var(--primary);
+}
+
+/* Hide the spinner arrows in number input fields */
+.hide_number_input_arrow::-webkit-outer-spin-button,
+.hide_number_input_arrow::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+hide_number_input_arrow[type="number"] {
+  -moz-appearance: textfield;
+}
+
+.faq-content {
+  max-height: 0;
+  overflow: hidden;
+
+  opacity: 0;
+  transition: all 0.3s;
+}
+
+.activeFAQ {
+  max-height: 500px;
+  margin-top: 0px;
+  opacity: 1;
+}
+
+/* --------------------Date picker------------------------ */
+.date_ranger .rmdp-container {
+  height: auto !important;
+  width: 100% !important;
+}
+
+.date_ranger input.rmdp-input {
+  padding: 6px !important;
+  height: 36px !important;
+  width: 100%;
+  border: 1px solid #ddd;
+  margin: 0 !important;
+}
+
+.date_ranger .rmdp-input:focus {
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.headerMenuBtn svg {
+  width: 25px;
+  height: 25px;
+}

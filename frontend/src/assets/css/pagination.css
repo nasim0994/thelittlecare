@@ -1,0 +1,40 @@
+.pagination-container {
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  font-weight: 500;
+  font-size: 15px;
+}
+
+.pagination-container button {
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 5px 12px;
+  height: 30px;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.pagination-container button:hover {
+  background: var(--base-100) !important;
+  color: var(--primary) !important;
+}
+
+.pagination-container .prevBtn,
+.pagination-container .nextBtn {
+  font-size: 16px;
+  padding: 5px 8px;
+}
+
+.pagination-container button.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+@media only screen and (max-width: 640px) {
+  .pagination-container button {
+    margin: 4px;
+  }
+}
