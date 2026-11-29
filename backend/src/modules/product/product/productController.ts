@@ -1,5 +1,5 @@
-import httpStatus from 'http-status';
-import type { Express } from 'express';
+import httpStatus from "http-status";
+import type { Express } from "express";
 import {
   createProductService,
   deleteProductService,
@@ -11,12 +11,12 @@ import {
   updateProductActiveService,
   updateProductFeatureService,
   updateProductService,
-} from './productService';
-import { catchAsync } from '../../../utils/catchAsync';
-import AppError from '../../../errors/AppError';
-import { makeSlug } from '../../../utils/makeSlug';
-import { deleteFile } from '../../../utils/deleteFile';
-import { Product } from './productModel';
+} from "./productService";
+import { catchAsync } from "../../../utils/catchAsync";
+import AppError from "../../../errors/AppError";
+import { makeSlug } from "../../../utils/makeSlug";
+import { deleteFile } from "../../../utils/deleteFile";
+import { Product } from "./productModel";
 
 export const createProductController = catchAsync(async (req, res, next) => {
   const files = req.files as { [fieldname: string]: Express.Multer.File[] };
@@ -52,7 +52,7 @@ export const createProductController = catchAsync(async (req, res, next) => {
 
     res.status(200).json({
       success: true,
-      message: 'Product add successfully',
+      message: "Product add successfully",
       data: result,
     });
   } catch (error) {
@@ -69,7 +69,7 @@ export const getAllProductController = catchAsync(async (req, res) => {
 
   res.status(200).json({
     success: true,
-    message: 'Product get successfully',
+    message: "Product get successfully",
     meta,
     data,
   });
@@ -80,7 +80,7 @@ export const getAllShopProductController = catchAsync(async (req, res) => {
 
   res.status(200).json({
     success: true,
-    message: 'Product get successfully',
+    message: "Product get successfully",
     meta,
     data,
   });
@@ -88,22 +88,89 @@ export const getAllShopProductController = catchAsync(async (req, res) => {
 
 export const getByIdProductController = catchAsync(async (req, res) => {
   const result = await getByIdProductService(req.params.id);
-  if (!result) throw new AppError(httpStatus.NOT_FOUND, 'Product not found');
+  if (!result) throw new AppError(httpStatus.NOT_FOUND, "Product not found");
 
   res.status(200).json({
     success: true,
-    message: 'Product get successfully',
+    message: "Product get successfully",
     data: result,
   });
 });
 
 export const getBySlugProductController = catchAsync(async (req, res) => {
   const result = await getBySlugProductService(req.params.slug);
-  if (!result) throw new AppError(httpStatus.NOT_FOUND, 'Product not found');
+
+  if (!result) {
+    throw new AppError(httpStatus.NOT_FOUND, "Product not found");
+  }
+
+  const userAgent = req.headers["user-agent"] || "";
+  const isBot =
+    /facebookexternalhit|Twitterbot|LinkedInBot|WhatsApp|Slackbot|TelegramBot|Pinterest|Discordbot/i.test(
+      userAgent,
+    );
+
+  if (isBot) {
+    const escapeHtml = (str = "") =>
+      String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+
+    const stripHtml = (html = "") =>
+      String(html)
+        .replace(/<[^>]*>/g, "")
+        .replace(/&nbsp;/g, " ")
+        .replace(/&amp;/g, "&")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    const title = escapeHtml(result?.title || "Product");
+    const description = escapeHtml(stripHtml(result.description).slice(0, 150));
+
+    const image = result.thumbnail?.startsWith("http")
+      ? result.thumbnail
+      : `${process.env.BACKEND_URL}${result.thumbnail}`;
+    const url = `${process.env.BACKEND_URL}/product/${result.slug}`;
+
+    const html = `<!DOCTYPE html>
+              <html lang="en">
+              <head>
+                <meta charset="UTF-8" />
+                <title>${title}</title>
+                <meta property="og:type" content="product" />
+                <meta property="og:title" content="${title}" />
+                <meta property="og:description" content="${description}" />
+                <meta property="og:image" content="${image}" />
+                <meta property="og:url" content="${url}" />
+                <meta name="twitter:card" content="summary_large_image" />
+                <meta name="twitter:title" content="${title}" />
+                <meta name="twitter:description" content="${description}" />
+                <meta name="twitter:image" content="${image}" />
+                ${
+                  result.price
+                    ? `<meta property="product:price:amount" content="${result.price}" />
+                <meta property="product:price:currency" content="BDT" />`
+                    : ""
+                }
+              </head>
+              <body>
+                <h1>${title}</h1>
+                <p>${description}</p>
+                <img src="${image}" alt="${title}" />
+              </body>
+              </html>`;
+
+    res.set("Content-Type", "text/html");
+    res.status(200).send(html);
+    return;
+  }
 
   res.status(200).json({
     success: true,
-    message: 'Product get successfully',
+    message: "Product get successfully",
     data: result,
   });
 });
@@ -118,7 +185,7 @@ export const updateProductController = catchAsync(async (req, res, next) => {
 
   try {
     const isExits = await Product.findById(req.params.id);
-    if (!isExits) throw new AppError(httpStatus.NOT_FOUND, 'Product not found');
+    if (!isExits) throw new AppError(httpStatus.NOT_FOUND, "Product not found");
 
     const { title, price, isVariant, variants, stock, galleriesUrl } = req.body;
 
@@ -162,7 +229,7 @@ export const updateProductController = catchAsync(async (req, res, next) => {
 
     res.status(200).json({
       success: true,
-      message: 'Product update successfully',
+      message: "Product update successfully",
       data: result,
     });
 
@@ -206,7 +273,7 @@ export const deleteProductController = catchAsync(async (req, res) => {
 
   res.status(200).json({
     success: true,
-    message: 'Product deleted successfully',
+    message: "Product deleted successfully",
   });
 });
 
@@ -215,7 +282,7 @@ export const trueProductIsShowController = catchAsync(async (req, res) => {
 
   res.status(200).json({
     success: true,
-    message: 'Product update successfully',
+    message: "Product update successfully",
     data: result,
   });
 });
@@ -225,7 +292,7 @@ export const updateProductFeatureController = catchAsync(async (req, res) => {
 
   res.status(200).json({
     success: true,
-    message: 'Product feature update successfully',
+    message: "Product feature update successfully",
     data: result,
   });
 });
@@ -235,7 +302,7 @@ export const updateProductActiveController = catchAsync(async (req, res) => {
 
   res.status(200).json({
     success: true,
-    message: 'Product active status update successfully',
+    message: "Product active status update successfully",
     data: result,
   });
 });

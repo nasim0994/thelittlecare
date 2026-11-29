@@ -6,7 +6,9 @@ export default function BannerCategoryFullCard({ cat }: { cat: ICategory }) {
   return (
     <Link
       to={`/products?category=${cat?.slug}`}
-      className={"group relative aspect-[6/3] sm:aspect-[6/2] overflow-hidden"}
+      className={
+        "group relative aspect-[6/3] sm:aspect-[6/2] overflow-hidden rounded-xl"
+      }
     >
       <img
         src={import.meta.env.VITE_BACKEND_URL + cat?.image}

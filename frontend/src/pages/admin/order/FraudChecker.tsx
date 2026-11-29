@@ -16,7 +16,7 @@ export default function FraudChecker() {
     const res = (await courierCheck({ phone: selectedPhone })) as TResponse;
 
     if (res?.data?.success) {
-      setResult(res?.data?.data?.courierData);
+      setResult(res?.data?.data?.data);
     } else {
       toast.error(
         Array.isArray(res?.error?.data?.error) &&
@@ -24,7 +24,7 @@ export default function FraudChecker() {
           ? `${res?.error?.data?.error[0]?.path || ""} ${
               res?.error?.data?.error[0]?.message || ""
             }`.trim()
-          : res?.error?.data?.message || "Something went wrong!"
+          : res?.error?.data?.message || "Something went wrong!",
       );
       console.log(res);
     }
@@ -141,6 +141,21 @@ export default function FraudChecker() {
                       {result?.paperfly?.cancelled_parcel}
                     </td>
                     <td>{result?.paperfly?.success_ratio}%</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <img
+                        src={result?.carrybee?.logo}
+                        alt="carrybee"
+                        className="w-28"
+                      />
+                    </td>
+                    <td>{result?.carrybee?.total_parcel}</td>
+                    <td>{result?.carrybee?.success_parcel}</td>
+                    <td className="text-red-500">
+                      {result?.carrybee?.cancelled_parcel}
+                    </td>
+                    <td>{result?.carrybee?.success_ratio}%</td>
                   </tr>
                 </tbody>
                 <tfoot>

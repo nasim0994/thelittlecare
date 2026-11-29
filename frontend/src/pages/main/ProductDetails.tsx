@@ -19,7 +19,7 @@ import "swiper/css/navigation";
 import parser from "html-react-parser";
 import ProductCard from "@/components/shared/ProductCard/ProductCard";
 import toast from "react-hot-toast";
-import { useAppDispatch } from "@/redux/hook/hooks";
+import { useAppDispatch, useAppSelector } from "@/redux/hook/hooks";
 import { addToCart, buyNow } from "@/redux/features/cart/cartSlice";
 import { useGetAllShippingConfigQuery } from "@/redux/features/shippingConfig/shippingConfigApi";
 import type { IShippingConfig } from "@/interface/shippingConfigInterface";
@@ -27,16 +27,18 @@ import usePageView from "@/hooks/usePageView";
 import ProductDetailsSkeleton from "@/components/shared/Skeleton/ProductDetailsSkeleton";
 import { useGetContactQuery } from "@/redux/features/contact/contactApi";
 import { getDiscountedPrice } from "@/utils/getDiscountedPrice";
+import { toggleWishlist } from "@/redux/features/wishlist/wishlistSlice";
 
 export default function ProductDetails() {
   usePageView("Product Details");
   const { slug } = useParams<{ slug: string }>();
+  const { wishlists } = useAppSelector((state) => state.wishlist);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const [showImage, setShowImage] = useState("");
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [selectedSize, setSelectedSize] = useState<string | null | undefined>(
-    null
+    null,
   );
   const [quantity, setQuantity] = useState<number>(1);
   const [selectedPrice, setSelectedPrice] = useState<number>(0);
@@ -46,6 +48,8 @@ export default function ProductDetails() {
 
   const { data, isLoading } = useGetProductBySlugQuery(slug);
   const product: IProduct = data?.data;
+
+  const isInWishlist = wishlists?.find((item) => item?._id === product?._id);
 
   const { data: shippingConfig } = useGetAllShippingConfigQuery({});
   const shipping = shippingConfig?.data;
@@ -70,15 +74,15 @@ export default function ProductDetails() {
               typeof v.color === "string" &&
               v.color.trim() !== "" &&
               typeof v.colorCode === "string" &&
-              v.colorCode.trim() !== ""
+              v.colorCode.trim() !== "",
           )
           .map((v) => [
             v.color as string,
             { color: v.color as string, code: v.colorCode as string },
-          ])
+          ]),
       ).values(),
     ],
-    [product?.variants]
+    [product?.variants],
   );
 
   const sizes = useMemo(
@@ -86,10 +90,10 @@ export default function ProductDetails() {
       ...new Map(
         product?.variants
           ?.filter((v) => v.size && v.size.trim() !== "")
-          .map((v) => [v.size, v.size])
+          .map((v) => [v.size, v.size]),
       ).values(),
     ],
-    [product?.variants]
+    [product?.variants],
   );
 
   useEffect(() => {
@@ -100,6 +104,14 @@ export default function ProductDetails() {
       setSelectedStock(product?.stock);
     }
   }, [product]);
+
+  const finalPrice = useMemo(() => {
+    return getDiscountedPrice(
+      selectedPrice,
+      product?.discount,
+      product?.discountType,
+    );
+  }, [selectedPrice, product]);
 
   // meta and gtm
   useEffect(() => {
@@ -131,22 +143,18 @@ export default function ProductDetails() {
 
     // Push product view event to the Data Layer
     if (product) {
-      const discountPrice = Math.round(
-        product?.price - (product?.price * (product?.discount ?? 0)) / 100
-      );
-
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({
         event: "view_item",
         ecommerce: {
           currency: "BDT",
-          value: discountPrice,
+          value: finalPrice,
           items: [
             {
               item_id: product?._id,
               item_name: product?.title,
               quantity: 1,
-              price: discountPrice,
+              price: finalPrice,
               discount: product?.discount,
               item_brand: product?.brand,
               item_category: product?.category?.name,
@@ -157,7 +165,7 @@ export default function ProductDetails() {
         },
       });
     }
-  }, [product]);
+  }, [product, finalPrice]);
 
   useEffect(() => {
     if (colors.length > 0 && !selectedColor) {
@@ -194,15 +202,6 @@ export default function ProductDetails() {
       setSelectedPrice(product?.price);
     }
   }, [selectedSize, selectedColor, product]);
-
-
-  const finalPrice = useMemo(() => {
-    return getDiscountedPrice(
-      selectedPrice,
-      product?.discount,
-      product?.discountType
-    );
-  }, [selectedPrice, product]);
 
   const handleAddToCart = () => {
     const isSizes = sizes?.length > 0;
@@ -241,8 +240,10 @@ export default function ProductDetails() {
             {
               item_id: product._id,
               item_name: product.title,
-              price: selectedPrice,
+              item_price: selectedPrice,
               discount: product?.discount,
+              discountType: product?.discountType,
+              price: finalPrice,
               brand: product?.brand,
               category: product?.category?.name,
               variant: selectedSku,
@@ -289,8 +290,10 @@ export default function ProductDetails() {
             {
               item_id: product._id,
               item_name: product.title,
-              price: selectedPrice,
+              item_price: selectedPrice,
               discount: product?.discount,
+              discountType: product?.discountType,
+              price: finalPrice,
               brand: product?.brand,
               category: product?.category?.name,
               variant: selectedSku,
@@ -376,7 +379,7 @@ export default function ProductDetails() {
             </h2>
 
             <div className="mt-3 flex flex-wrap gap-4 items-center">
-              <div className="border-r pr-3">
+              <div>
                 {product?.discount && product?.discount > 0 ? (
                   <p className="flex items-center gap-2">
                     <del className="text-neutral-content">
@@ -399,17 +402,6 @@ export default function ProductDetails() {
                   </p>
                 )}
               </div>
-
-              <p className="text-[15px]">
-                <span className="font-medium">Availability:</span>{" "}
-                <span
-                  className={
-                    selectedStock > 0 ? "text-neutral" : "text-red-600"
-                  }
-                >
-                  {selectedStock > 0 ? "In Stock" : "Out of Stock"}
-                </span>
-              </p>
             </div>
 
             {/* quantity */}
@@ -443,8 +435,12 @@ export default function ProductDetails() {
                 </button>
               </div>
 
-              <button>
-                <IHeart />
+              <button
+                onClick={() => {
+                  dispatch(toggleWishlist({ _id: product?._id }));
+                }}
+              >
+                <IHeart color={isInWishlist ? "#e8c879" : "#000"} />
               </button>
             </div>
 
@@ -457,10 +453,11 @@ export default function ProductDetails() {
                     <button
                       key={color?.code}
                       onClick={() => setSelectedColor(color.color)}
-                      className={`border rounded-full py-[5px] px-2.5 flex items-center gap-2 text-sm transition-all ${selectedColor === color.color
-                        ? "border-primary text-primary"
-                        : "border-gray-300 text-neutral"
-                        }`}
+                      className={`border rounded-full py-[5px] px-2.5 flex items-center gap-2 text-sm transition-all ${
+                        selectedColor === color.color
+                          ? "border-primary text-primary"
+                          : "border-gray-300 text-neutral"
+                      }`}
                     >
                       <span
                         className="block w-4 h-4 rounded-full shadow"
@@ -482,10 +479,11 @@ export default function ProductDetails() {
                     <button
                       key={size}
                       onClick={() => setSelectedSize(size)}
-                      className={`border rounded-full py-[5px] px-2.5 flex items-center gap-2 text-sm transition-all ${selectedSize == size
-                        ? "border-primary text-primary"
-                        : "border-gray-300 text-neutral"
-                        }`}
+                      className={`border rounded-full py-[5px] px-2.5 flex items-center gap-2 text-sm transition-all ${
+                        selectedSize == size
+                          ? "border-primary text-primary"
+                          : "border-gray-300 text-neutral"
+                      }`}
                     >
                       <span>{size}</span>
                     </button>
@@ -557,17 +555,19 @@ export default function ProductDetails() {
           <div className="flex items-center gap-4 text-[15px] border-b pb-2">
             <button
               onClick={() => setTab("description")}
-              className={`py-2 px-4 rounded ${tab === "description"
-                ? "bg-primary text-base-100"
-                : "text-neutral"
-                }`}
+              className={`py-2 px-4 rounded ${
+                tab === "description"
+                  ? "bg-primary text-base-100"
+                  : "text-neutral"
+              }`}
             >
               Description
             </button>
             <button
               onClick={() => setTab("review")}
-              className={`py-2 px-4 rounded ${tab === "review" ? "bg-primary text-base-100" : "text-neutral"
-                }`}
+              className={`py-2 px-4 rounded ${
+                tab === "review" ? "bg-primary text-base-100" : "text-neutral"
+              }`}
             >
               Review
             </button>

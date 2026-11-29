@@ -37,7 +37,6 @@ const customerSchema = new Schema<ICustomer>(
     },
     address: {
       type: String,
-      required: true,
     },
     password: {
       type: String,

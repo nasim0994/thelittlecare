@@ -28,8 +28,9 @@ export default function OrderItems() {
                 <AiOutlineDelete className="text-lg" />
               </button>
               <img
-                src={`${import.meta.env.VITE_BACKEND_URL}/${product?.thumbnail
-                  }`}
+                src={`${import.meta.env.VITE_BACKEND_URL}/${
+                  product?.thumbnail
+                }`}
                 alt={product?.title}
                 className="w-10 object-cover"
                 loading="lazy"
@@ -41,9 +42,7 @@ export default function OrderItems() {
                     : product?.title}
                 </h2>
                 <div className="flex items-center gap-2">
-                  <p>
-                    {currencyFormatter(product?.price)}
-                  </p>
+                  <p>{currencyFormatter(product?.price)}</p>
                 </div>
                 {product?.sku && (
                   <span className="text-xs text-neutral bg-base-100 px-1 rounded w-max">
@@ -62,7 +61,7 @@ export default function OrderItems() {
                         _id: product._id,
                         sku: product.sku,
                         quantity: product.quantity - 1,
-                      })
+                      }),
                     )
                   }
                   className="w-4 h-4 flex justify-center items-center rounded-full bg-primary text-primary-foreground"
@@ -78,7 +77,7 @@ export default function OrderItems() {
                         _id: product._id,
                         sku: product.sku,
                         quantity: Number(e.target.value),
-                      })
+                      }),
                     );
                   }}
                   style={{
@@ -98,7 +97,7 @@ export default function OrderItems() {
                         _id: product._id,
                         sku: product.sku,
                         quantity: product.quantity + 1,
-                      })
+                      }),
                     )
                   }
                   className="w-4 h-4 flex justify-center items-center rounded-full bg-primary text-primary-foreground"

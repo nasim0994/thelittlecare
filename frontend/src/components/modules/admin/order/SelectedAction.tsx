@@ -56,7 +56,7 @@ export default function SelectedAction({
       const exists = prev.find((o) => o.orderId === orderId);
       if (exists) {
         return prev.map((o) =>
-          o.orderId === orderId ? { ...o, myShippingCost: charge } : o
+          o.orderId === orderId ? { ...o, myShippingCost: charge } : o,
         );
       } else {
         // add new
@@ -80,9 +80,10 @@ export default function SelectedAction({
       toast.error(
         Array.isArray(res?.error?.data?.error) &&
           res?.error?.data?.error.length > 0
-          ? `${res?.error?.data?.error[0]?.path || ""} ${res?.error?.data?.error[0]?.message || ""
+          ? `${res?.error?.data?.error[0]?.path || ""} ${
+              res?.error?.data?.error[0]?.message || ""
             }`.trim()
-          : res?.error?.data?.message || "Something went wrong!"
+          : res?.error?.data?.message || "Something went wrong!",
       );
     }
   };
@@ -109,9 +110,10 @@ export default function SelectedAction({
       toast.error(
         Array.isArray(res?.error?.data?.error) &&
           res?.error?.data?.error.length > 0
-          ? `${res?.error?.data?.error[0]?.path || ""} ${res?.error?.data?.error[0]?.message || ""
+          ? `${res?.error?.data?.error[0]?.path || ""} ${
+              res?.error?.data?.error[0]?.message || ""
             }`.trim()
-          : res?.error?.data?.message || "Something went wrong!"
+          : res?.error?.data?.message || "Something went wrong!",
       );
       console.log(res);
     }
@@ -123,10 +125,11 @@ export default function SelectedAction({
 
     if (res?.data?.success) {
       toast.success(
-        `Orders sent success to Pathao ${data?.data?.successCount} items ${data?.data?.failedCount > 0
-          ? `, ${data?.data?.failedCount} items failed`
-          : ""
-        }`
+        `Orders sent success to Pathao ${data?.data?.successCount} items ${
+          data?.data?.failedCount > 0
+            ? `, ${data?.data?.failedCount} items failed`
+            : ""
+        }`,
       );
       setSelectAll(false);
       setSelectedOrders([]);
@@ -134,9 +137,10 @@ export default function SelectedAction({
       toast.error(
         Array.isArray(res?.error?.data?.error) &&
           res?.error?.data?.error.length > 0
-          ? `${res?.error?.data?.error[0]?.path || ""} ${res?.error?.data?.error[0]?.message || ""
+          ? `${res?.error?.data?.error[0]?.path || ""} ${
+              res?.error?.data?.error[0]?.message || ""
             }`.trim()
-          : res?.error?.data?.message || "Something went wrong!"
+          : res?.error?.data?.message || "Something went wrong!",
       );
       console.log(res);
     }
@@ -144,29 +148,30 @@ export default function SelectedAction({
 
   const handleDownloadExcel = async () => {
     const formattedOrders = selectedOrders?.map((order) => ({
-      "Date": moment(order?.createdAt).format("DD-MMM-YYYY"),
+      Date: moment(order?.createdAt).format("DD-MMM-YYYY"),
       "Invoice No.": `INV-${order?.invoiceNumber}`,
-      "Name": order?.customer?.name,
-      "Address": order?.shippingInfo?.address,
-      "Contact": order?.customer?.phone,
+      Name: order?.customer?.name,
+      Address: order?.shippingInfo?.address,
+      Contact: order?.customer?.phone,
       "Product Code": order?.products
         ?.map((p) => p?.productId?.title?.split("|")[1]?.trim())
         .join(", "),
-      "psc": order?.products?.reduce((acc, p) => acc + p?.quantity, 0),
+      psc: order?.products?.reduce((acc, p) => acc + p?.quantity, 0),
+      Note: order?.shippingInfo?.note || "",
       "Sales Price": order?.products?.reduce((acc, p) => {
         const discountAmount = (p.price * (p.discount || 0)) / 100;
         const finalPrice = p.price - discountAmount;
 
         return acc + finalPrice * p.quantity;
       }, 0),
-      "Charge": order?.shippingCharge || 0,
+      Charge: order?.shippingCharge || 0,
       "Total Price": order?.totalPrice,
       Status: order?.status,
       "Purchase Price": order?.products
         ?.map((p) => {
           let purchasePrice = p?.productId?.purchasePrice;
           if (p?.sku && p?.productId?.variants?.length) {
-            const variant = p.productId.variants.find(v => v.sku === p.sku);
+            const variant = p.productId.variants.find((v) => v.sku === p.sku);
             if (variant?.purchasePrice) {
               purchasePrice = variant.purchasePrice;
             }
@@ -187,7 +192,6 @@ export default function SelectedAction({
     // Trigger the download
     XLSX.writeFile(wb, "orders.xlsx");
   };
-
 
   const handlePrint = () => {
     localStorage.setItem("printOrders", JSON.stringify(selectedOrders));
@@ -279,7 +283,7 @@ export default function SelectedAction({
                             className="text-xs"
                             value={
                               orderShipping?.find(
-                                (o) => o?.orderId === order?._id
+                                (o) => o?.orderId === order?._id,
                               )?.myShippingCost
                             }
                             onChange={(e) =>

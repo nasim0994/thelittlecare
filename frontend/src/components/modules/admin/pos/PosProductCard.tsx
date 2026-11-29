@@ -12,11 +12,10 @@ export default function PosProductCard({ product }: { product: IProduct }) {
 
   const dispatch = useAppDispatch();
 
-
   const discountedPrice = getDiscountedPrice(
     product?.price,
     product?.discount,
-    product?.discountType
+    product?.discountType,
   );
 
   const colors = [
@@ -27,12 +26,12 @@ export default function PosProductCard({ product }: { product: IProduct }) {
             typeof v.color === "string" &&
             v.color.trim() !== "" &&
             typeof v.colorCode === "string" &&
-            v.colorCode.trim() !== ""
+            v.colorCode.trim() !== "",
         )
         .map((v) => [
           v.color as string,
           { color: v.color as string, code: v.colorCode as string },
-        ])
+        ]),
     ).values(),
   ];
 
@@ -40,7 +39,7 @@ export default function PosProductCard({ product }: { product: IProduct }) {
     ...new Map(
       product?.variants
         ?.filter((v) => v.size && v.size.trim() !== "")
-        .map((v) => [v.size, v.size])
+        .map((v) => [v.size, v.size]),
     ).values(),
   ];
 
@@ -58,7 +57,7 @@ export default function PosProductCard({ product }: { product: IProduct }) {
           discount: product?.discount,
           discountType: product?.discountType,
           stock: product?.stock,
-        })
+        }),
       );
     } else {
       setIsModalOpen(true);
@@ -81,22 +80,20 @@ export default function PosProductCard({ product }: { product: IProduct }) {
               className="w-full h-36 object-contain"
             />
 
-            {
-              product?.discount && product?.discount > 0 && (
-                <p className="absolute top-2 left-2 bg-red-500 text-white text-xs font-semibold px-1 rounded">
-                  {product?.discountType == "percentage"
-                    ? `${product?.discount}%`
-                    : currencyFormatter(product?.discount || 0)}
-                </p>
-              )}
+            {product?.discount && product?.discount > 0 && (
+              <p className="absolute top-2 left-2 bg-red-500 text-white text-xs font-semibold px-1 rounded">
+                {product?.discountType == "percentage"
+                  ? `${product?.discount}%`
+                  : currencyFormatter(product?.discount || 0)}
+              </p>
+            )}
           </div>
-
 
           <h2 className="text-neutral text-sm mt-1 text-center">
             {product?.title}
           </h2>
           <div className="mt-1 text-[13px] text-neutral text-center">
-            {product?.discount ?? 0 > 0 ? (
+            {(product?.discount ?? 0 > 0) ? (
               <p>
                 <span className="font-medium">
                   {currencyFormatter(discountedPrice)}
@@ -130,8 +127,9 @@ export default function PosProductCard({ product }: { product: IProduct }) {
               {colors?.map((color, index) => (
                 <p
                   key={index}
-                  className={`w-5 h-5 rounded-full border border-border ${colors?.length > 1 && index !== 0 ? "-ml-2.5" : ""
-                    }`}
+                  className={`w-5 h-5 rounded-full border border-border ${
+                    colors?.length > 1 && index !== 0 ? "-ml-2.5" : ""
+                  }`}
                   style={{
                     backgroundColor: color?.code,
                   }}
@@ -140,7 +138,7 @@ export default function PosProductCard({ product }: { product: IProduct }) {
             </div>
           )}
         </div>
-      </button >
+      </button>
 
       <VariantModal
         isModalOpen={isModalOpen}

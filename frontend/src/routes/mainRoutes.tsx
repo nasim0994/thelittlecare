@@ -1,4 +1,5 @@
 import MainLayout from "@/layouts/MainLayout";
+import Home from "@/pages/main/Home";
 import Load from "@/utils/loadComponent";
 import { lazy } from "react";
 
@@ -11,7 +12,6 @@ const Checkout = lazy(() => import("@/pages/main/Checkout"));
 const ContactUs = lazy(() => import("@/pages/main/ContactUs"));
 const CustomPage = lazy(() => import("@/pages/main/CustomPage"));
 const Faq = lazy(() => import("@/pages/main/Faq"));
-const Home = lazy(() => import("@/pages/main/Home"));
 const Login = lazy(() => import("@/pages/main/Login"));
 const NotFound = lazy(() => import("@/pages/main/NotFound"));
 const OrderSuccess = lazy(() => import("@/pages/main/OrderSuccess"));
@@ -27,7 +27,7 @@ export const mainRoutes = {
   children: [
     {
       path: "/",
-      element: Load(<Home />),
+      element: <Home />,
     },
     {
       path: "/products",

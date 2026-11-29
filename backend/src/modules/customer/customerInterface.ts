@@ -8,6 +8,6 @@ export interface ICustomer {
   lead?: Types.ObjectId;
   source: string;
   isActive: boolean;
-  address: string;
+  address?: string;
   password: string;
 }

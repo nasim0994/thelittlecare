@@ -81,6 +81,13 @@ export interface ICourierData {
     cancelled_parcel: number;
     success_ratio: number;
   };
+  carrybee?: {
+    logo: string;
+    total_parcel: number;
+    success_parcel: number;
+    cancelled_parcel: number;
+    success_ratio: number;
+  };
   summary?: {
     total_parcel: number;
     success_parcel: number;

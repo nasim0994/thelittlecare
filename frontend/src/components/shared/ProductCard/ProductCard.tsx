@@ -10,7 +10,6 @@ import VariantModal from "./VariantModal";
 import { toggleWishlist } from "@/redux/features/wishlist/wishlistSlice";
 import { getDiscountedPrice } from "@/utils/getDiscountedPrice";
 
-
 export default function ProductCard({ product }: { product: IProduct }) {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
@@ -19,14 +18,14 @@ export default function ProductCard({ product }: { product: IProduct }) {
 
   const isInWishlist = wishlists?.find((item) => item?._id === product?._id);
 
-
   const discountedPrice = getDiscountedPrice(
     product?.price,
     product?.discount,
-    product?.discountType
+    product?.discountType,
   );
 
-  const hasDiscount = product?.discount && product?.discount > 0;
+  const discount = Number(product?.discount ?? 0);
+  const hasDiscount = discount > 0;
 
   // const handleAddToCart = (product: IProduct) => {
   //   const cartItem = {
@@ -132,8 +131,9 @@ export default function ProductCard({ product }: { product: IProduct }) {
             onClick={() => {
               dispatch(toggleWishlist({ _id: product?._id }));
             }}
-            className={`text-lg border rounded p-1 ${isInWishlist ? "bg-primary text-base-100" : "bg-gray-50"
-              }`}
+            className={`text-lg border rounded p-1 ${
+              isInWishlist ? "bg-primary text-base-100" : "bg-gray-50"
+            }`}
           >
             <AiOutlineHeart />
           </button>
@@ -189,7 +189,7 @@ export default function ProductCard({ product }: { product: IProduct }) {
                     Buy Now
                   </button>
                 </DialogTrigger>
-                <DialogContent className="container">
+                <DialogContent className="container max-h-[95vh] overflow-y-auto">
                   <VariantModal product={selectedProduct} />
                 </DialogContent>
               </Dialog>

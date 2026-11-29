@@ -42,19 +42,10 @@ export default function App() {
     setMeta("copyright", seo?.copyright);
     setMeta("url", seo?.url);
 
-    // og tags
-    setMeta("og:title", seo?.ogTitle || seo?.title);
-    setMeta("og:description", seo?.ogDescription || seo?.description);
-    setMeta("og:url", window.location.href);
-    setMeta(
-      "og:image",
-      seo?.ogImageUrl || import.meta.env.VITE_BACKEND_URL + icon
-    );
-
     if (seo?.facebook_domain_verification) {
       setMeta(
         "facebook-domain-verification",
-        seo?.facebook_domain_verification
+        seo?.facebook_domain_verification,
       );
     }
 

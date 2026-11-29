@@ -94,8 +94,8 @@ export default function FullInvoice({ order }: { order: IOrder }) {
   };
 
   return (
-    <div className="mx-auto flex h-screen w-[1000px] flex-col justify-between px-6">
-      <div>
+    <div className="full-invoice mx-auto flex min-h-screen w-[1000px] flex-col justify-between px-6">
+      <div className="pt-4">
         <div>
           <div className="border-title flex justify-between items-end gap-10 border-b-2 px-2 pb-3">
             <div className="flex gap-3">
@@ -218,10 +218,8 @@ export default function FullInvoice({ order }: { order: IOrder }) {
                           />
 
                           <div>
-                            <p>
-                              {product?.productId?.title}{" "}
-                              {product?.sku && `- ${product?.sku}`}
-                            </p>
+                            {product?.productId?.title}{" "}
+                            {product?.sku && `- ${product?.sku}`}
                           </div>
                         </div>
                       </td>
@@ -283,17 +281,6 @@ export default function FullInvoice({ order }: { order: IOrder }) {
               {numberToWords(order?.totalPrice || 0)} taka only
             </p>
           </div>
-        </div>
-      </div>
-
-      <div className="mt-28 pb-5">
-        <div className="mt-4 flex justify-between">
-          <p className="border-t-[1px] border-dashed border-black pt-2">
-            Prepared by
-          </p>
-          <p className="border-t-[1px] border-dashed border-black pt-2">
-            Authorized by
-          </p>
         </div>
       </div>
     </div>

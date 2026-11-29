@@ -1,5 +1,5 @@
 import ProductCard from "@/components/shared/ProductCard/ProductCard";
-import Spinner from "@/components/shared/Spinner";
+import ProductSectionSkeleton from "@/components/shared/Skeleton/CategoryProductSkeleton";
 import type { IProduct } from "@/interface/productInterface";
 import { useGetAllCategoryQuery } from "@/redux/features/category/categoryApi";
 import { useGetAllProductQuery } from "@/redux/features/product/productApi";
@@ -11,7 +11,7 @@ export default function CategoryWiseProducts() {
 
   return (
     <>
-      {categories.map((category: any) => (
+      {categories?.map((category: any) => (
         <CategorySection
           key={category._id}
           categoryId={category._id}
@@ -35,7 +35,7 @@ function CategorySection({
   const { data, isLoading } = useGetAllProductQuery({ category: categoryId });
   const products = data?.data || [];
 
-  if (isLoading) return <Spinner />;
+  if (isLoading) return <ProductSectionSkeleton />;
   if (!products?.length) return null;
 
   return (

@@ -1,10 +1,10 @@
-import httpStatus from 'http-status';
-import AppError from '../../errors/AppError';
-import { CourierConfig } from '../courierConfig/courierConfigModel';
-import { Order } from '../order/orderModel';
-import mongoose from 'mongoose';
-import { IOrder } from '../order/orderInterface';
-import { sendSMSByMimSMS } from '../../utils/sendSMSByMimSMS';
+import httpStatus from "http-status";
+import AppError from "../../errors/AppError";
+import { CourierConfig } from "../courierConfig/courierConfigModel";
+import { Order } from "../order/orderModel";
+import mongoose from "mongoose";
+import { IOrder } from "../order/orderInterface";
+import { sendSMSByMimSMS } from "../../utils/sendSMSByMimSMS";
 
 export const sendSteadfastService = async (
   data: { orderId: string; myShippingCost: number }[],
@@ -20,14 +20,14 @@ export const sendSteadfastService = async (
     if (!steadfastInfo) {
       throw new AppError(
         httpStatus.NOT_FOUND,
-        'Steadfast courier config not found',
+        "Steadfast courier config not found",
       );
     }
 
     if (!steadfastInfo?.api_key || !steadfastInfo?.secret_key) {
       throw new AppError(
         httpStatus.BAD_REQUEST,
-        'Steadfast API key and Account Number are required',
+        "Steadfast API key and Account Number are required",
       );
     }
 
@@ -37,32 +37,32 @@ export const sendSteadfastService = async (
     const orderIds = data.map((item) => item.orderId);
     // 2. Fetch orders
     const orders = await Order.find({ _id: { $in: orderIds } })
-      .populate('customer', 'name phone')
+      .populate("customer", "name phone")
       .session(session);
 
     if (!orders.length) {
-      throw new AppError(httpStatus.NOT_FOUND, 'No orders found for given IDs');
+      throw new AppError(httpStatus.NOT_FOUND, "No orders found for given IDs");
     }
 
     // 3. Format orders for API
     const formattedOrders = orders.map((order) => ({
-      invoice: order?.invoiceNumber + '-' + new Date().getTime(),
+      invoice: order?.invoiceNumber + "-" + new Date().getTime(),
       cod_amount: order?.totalPrice || 0,
       recipient_name: order?.customer?.name,
       recipient_phone: order?.customer?.phone,
-      recipient_address: order?.shippingInfo?.address || 'N/A',
-      note: order?.shippingInfo?.note || 'N/A',
+      recipient_address: order?.shippingInfo?.address || "N/A",
+      note: order?.shippingInfo?.note || "N/A",
     }));
 
     // 4. Send to Steadfast API
     const response = await fetch(
-      'https://portal.packzy.com/api/v1/create_order/bulk-order',
+      "https://portal.packzy.com/api/v1/create_order/bulk-order",
       {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Api-Key': apiKey,
-          'Secret-Key': secretKey,
-          'Content-Type': 'application/json',
+          "Api-Key": apiKey,
+          "Secret-Key": secretKey,
+          "Content-Type": "application/json",
         },
         body: JSON.stringify(formattedOrders),
       },
@@ -74,11 +74,11 @@ export const sendSteadfastService = async (
       await Promise.all(
         result?.data?.map((order: any) =>
           Order.findOneAndUpdate(
-            { invoiceNumber: order?.invoice?.split('-')[0] },
+            { invoiceNumber: order?.invoice?.split("-")[0] },
             {
-              status: 'shipped',
+              status: "shipped",
               tracking_code: order?.tracking_code,
-              courierBy: 'Steadfast',
+              courierBy: "Steadfast",
             },
             { session },
           ),
@@ -107,7 +107,7 @@ export const sendSteadfastService = async (
         );
       } catch (error) {
         // eslint-disable-next-line no-console
-        console.error('SMS send failed:', error);
+        console.error("SMS send failed:", error);
       }
 
       return result;
@@ -115,10 +115,10 @@ export const sendSteadfastService = async (
 
     throw new AppError(
       httpStatus.BAD_REQUEST,
-      result?.message || 'Failed to create orders with Steadfast',
+      result?.message || "Failed to create orders with Steadfast",
     );
 
-    return '';
+    return "";
   } catch (error) {
     await session.abortTransaction();
     session.endSession();
@@ -141,21 +141,21 @@ async function getPathaoAccessToken({
   API_BASE_URL: string;
 }) {
   try {
-    console.log('Attempting to get Pathao access token...');
+    console.log("Attempting to get Pathao access token...");
 
     const authData = {
       client_id: API_CLIENT_ID,
       client_secret: API_CLIENT_SECRET,
       username: API_USERNAME,
       password: API_PASSWORD,
-      grant_type: 'password',
+      grant_type: "password",
     };
 
     const response = await fetch(`${API_BASE_URL}/aladdin/api/v1/issue-token`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
+        "Content-Type": "application/json",
+        Accept: "application/json",
       },
       body: JSON.stringify(authData),
     });
@@ -163,18 +163,18 @@ async function getPathaoAccessToken({
     const result = await response.json();
 
     if (result?.access_token) {
-      console.log('Pathao access token obtained successfully');
+      console.log("Pathao access token obtained successfully");
       return result.access_token;
     } else {
-      console.error('Pathao auth failed:', result);
+      console.error("Pathao auth failed:", result);
       throw new AppError(
         httpStatus.BAD_REQUEST,
-        result?.error || result?.message || 'Failed to get Pathao access token',
+        result?.error || result?.message || "Failed to get Pathao access token",
       );
     }
   } catch (error) {
-    console.error('Pathao authentication error:', error);
-    throw new AppError(httpStatus.UNAUTHORIZED, 'Pathao authentication failed');
+    console.error("Pathao authentication error:", error);
+    throw new AppError(httpStatus.UNAUTHORIZED, "Pathao authentication failed");
   }
 }
 
@@ -183,15 +183,15 @@ export const sendPathaoService = async (data: IOrder[]) => {
     const courierConfig = await CourierConfig.findOne();
 
     const API_BASE_URL =
-      courierConfig?.pathao?.url || 'https://api-hermes.pathao.com';
+      courierConfig?.pathao?.url || "https://api-hermes.pathao.com";
     const API_CLIENT_ID = courierConfig?.pathao?.clientId;
     const API_CLIENT_SECRET = courierConfig?.pathao?.clientSecret;
     const API_USERNAME = courierConfig?.pathao?.username;
     const API_PASSWORD = courierConfig?.pathao?.password;
     const STORE_ID = courierConfig?.pathao?.storeId;
-    const DELIVERY_TYPE = courierConfig?.pathao?.deliveryType || '48';
-    const ITEM_TYPE = courierConfig?.pathao?.itemType || '2';
-    const DEFAULT_WEIGHT = courierConfig?.pathao?.defaultWeight || '0.5';
+    const DELIVERY_TYPE = courierConfig?.pathao?.deliveryType || "48";
+    const ITEM_TYPE = courierConfig?.pathao?.itemType || "2";
+    const DEFAULT_WEIGHT = courierConfig?.pathao?.defaultWeight || "0.5";
 
     if (
       !API_CLIENT_ID ||
@@ -201,7 +201,7 @@ export const sendPathaoService = async (data: IOrder[]) => {
       !STORE_ID ||
       !API_BASE_URL
     ) {
-      throw new Error('Pathao API credentials are not fully configured');
+      throw new Error("Pathao API credentials are not fully configured");
     }
 
     // Get access token
@@ -218,30 +218,30 @@ export const sendPathaoService = async (data: IOrder[]) => {
     let failedCount = 0;
 
     const normalizeBDPhone = (phone?: string) => {
-      if (!phone) throw new Error('Phone number is required');
+      if (!phone) throw new Error("Phone number is required");
 
       // string বানিয়ে trim
       let cleaned = String(phone).trim();
 
       // শেষের extra space / hidden char remove
-      cleaned = cleaned.replace(/\s+/g, '');
+      cleaned = cleaned.replace(/\s+/g, "");
 
       // non-digit remove (+, -, etc)
-      cleaned = cleaned.replace(/\D/g, '');
+      cleaned = cleaned.replace(/\D/g, "");
 
       // +8801XXXXXXXXX or 8801XXXXXXXXX → 01XXXXXXXXX
-      if (cleaned.startsWith('8801')) {
+      if (cleaned.startsWith("8801")) {
         cleaned = cleaned.slice(2);
       }
 
       // only 10 digit হলে সামনে 0 যোগ
-      if (cleaned.length === 10 && cleaned.startsWith('1')) {
-        cleaned = '0' + cleaned;
+      if (cleaned.length === 10 && cleaned.startsWith("1")) {
+        cleaned = "0" + cleaned;
       }
 
       // final validation
       if (!/^01\d{9}$/.test(cleaned)) {
-        return ''; // invalid হলে empty পাঠাও
+        return ""; // invalid হলে empty পাঠাও
       }
 
       return cleaned;
@@ -253,10 +253,10 @@ export const sendPathaoService = async (data: IOrder[]) => {
         const pathaoOrder = {
           store_id: parseInt(STORE_ID),
           merchant_order_id: order?.invoiceNumber,
-          recipient_name: order?.customer?.name || 'Customer',
+          recipient_name: order?.customer?.name || "Customer",
           recipient_phone: normalizeBDPhone(order?.customer?.phone),
-          recipient_address: order?.shippingInfo?.address || 'N/A',
-          special_instruction: order.shippingInfo?.note || '',
+          recipient_address: order?.shippingInfo?.address || "N/A",
+          special_instruction: order.shippingInfo?.note || "",
           amount_to_collect: Math.round(order?.totalPrice),
           item_quantity:
             order.products?.reduce(
@@ -267,24 +267,24 @@ export const sendPathaoService = async (data: IOrder[]) => {
             order?.products
               ?.map(
                 (p) =>
-                  `${(p.productId as any)?.title || 'Product'} ${
-                    p.sku ? '(' + p.sku + ')' : ''
+                  `${(p.productId as any)?.title || "Product"} ${
+                    p.sku ? "(" + p.sku + ")" : ""
                   }`,
               )
-              .join(', ') || 'Order items',
+              .join(", ") || "Order items",
 
-          delivery_type: parseInt(DELIVERY_TYPE || '48'),
-          item_type: parseInt(ITEM_TYPE || '2'),
-          item_weight: parseFloat(DEFAULT_WEIGHT || '0.5'),
+          delivery_type: parseInt(DELIVERY_TYPE || "48"),
+          item_type: parseInt(ITEM_TYPE || "2"),
+          item_weight: parseFloat(DEFAULT_WEIGHT || "0.5"),
         };
 
         // Send single order to Pathao
         const response = await fetch(`${API_BASE_URL}/aladdin/api/v1/orders`, {
-          method: 'POST',
+          method: "POST",
           headers: {
             Authorization: `Bearer ${accessToken}`,
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
+            "Content-Type": "application/json",
+            Accept: "application/json",
           },
           body: JSON.stringify(pathaoOrder),
         });
@@ -295,9 +295,9 @@ export const sendPathaoService = async (data: IOrder[]) => {
           await Order.findOneAndUpdate(
             { invoiceNumber: order.invoiceNumber },
             {
-              status: 'shipped',
+              status: "shipped",
               tracking_code: result?.data?.consignment_id,
-              courierBy: 'Pathao',
+              courierBy: "Pathao",
               myShippingCost: result?.data?.delivery_fee || 0,
             },
           );
@@ -305,10 +305,10 @@ export const sendPathaoService = async (data: IOrder[]) => {
           successCount++;
           results.push({
             invoiceNumber: order.invoiceNumber,
-            status: 'success',
+            status: "success",
             consignment_id: result.data.consignment_id,
             delivery_fee: result.data.delivery_fee,
-            message: 'Order created successfully',
+            message: "Order created successfully",
           });
 
           // send sms
@@ -319,14 +319,14 @@ export const sendPathaoService = async (data: IOrder[]) => {
             await sendSMSByMimSMS({ phone, message });
           } catch (error) {
             // eslint-disable-next-line no-console
-            console.error('SMS send failed:', error);
+            console.error("SMS send failed:", error);
           }
         } else {
           failedCount++;
           results.push({
             invoiceNumber: order.invoiceNumber,
-            status: 'failed',
-            message: result?.message || 'Failed to create order',
+            status: "failed",
+            message: result?.message || "Failed to create order",
             error: result,
           });
         }
@@ -335,8 +335,8 @@ export const sendPathaoService = async (data: IOrder[]) => {
         failedCount++;
         results.push({
           invoiceNumber: order.invoiceNumber,
-          status: 'error',
-          message: 'An error occurred while processing the order',
+          status: "error",
+          message: "An error occurred while processing the order",
           error,
         });
       }
@@ -350,7 +350,7 @@ export const sendPathaoService = async (data: IOrder[]) => {
       results,
     };
   } catch (error) {
-    console.error('Pathao processing error:', error);
+    console.error("Pathao processing error:", error);
     throw error;
   }
 };

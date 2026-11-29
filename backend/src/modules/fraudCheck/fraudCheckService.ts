@@ -42,11 +42,11 @@ export const courierCheckByBdCourierService = async (phone: string) => {
       'API key is missing in Fraud Check configuration',
     );
 
-  const response = await fetch('https://bdcourier.com/api/courier-check', {
+  const response = await fetch('https://api.bdcourier.com/courier-check', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: isExist?.apiKey,
+      Authorization: `Bearer ${isExist.apiKey}`,
     },
     body: JSON.stringify({ phone }),
   });

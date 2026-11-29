@@ -5,6 +5,7 @@ import { currencyFormatter } from "@/utils/currencyFormatter";
 import { useGetLogosQuery } from "@/redux/features/logo/logoApi";
 import { useGetContactQuery } from "@/redux/features/contact/contactApi";
 import moment from "moment";
+import FullInvoice from "@/components/modules/admin/order/FullInvoice";
 
 export default function BulkOrderPrint() {
     const contentRef = useRef<HTMLDivElement>(null);
@@ -62,8 +63,8 @@ export default function BulkOrderPrint() {
             </div>
 
             {/* Print Area */}
-            <div ref={contentRef} className="max-w-[760px] mx-auto">
-                {orders.map((order, index) => {
+            <div ref={contentRef}>
+                {orders?.map((order, index) => {
                     const products: IOrderProduct[] = order?.products || [];
 
                     const subTotal = products.reduce((acc, item) => {
@@ -76,56 +77,7 @@ export default function BulkOrderPrint() {
                         <div key={order?._id || index}>
                             {/* ================= FULL INVOICE ================= */}
                             {activeInvoiceType === "full" && (
-                                <div className="h-[49.2vh] w-full bg-white mb-[1vh] flex flex-col overflow-hidden text-[#111]">
-                                    <div className="p-3 flex justify-between border-b border-gray-200">
-                                        <div className="space-y-1">
-                                            <img
-                                                src={`${import.meta.env.VITE_BACKEND_URL}/${logo}`}
-                                                alt="logo"
-                                                className="w-24 mb-2"
-                                            />
-                                            <div className="text-[12px] leading-tight text-gray-700">
-                                                <p>Phone: {contact?.phone || ""}</p>
-                                                <p>Email: {contact?.email || ""}</p>
-                                                <p>Address: {contact?.address || ""}</p>
-                                            </div>
-                                        </div>
-
-                                        <div className="text-right text-[13px]">
-                                            <h2 className="text-2xl font-extrabold italic">INVOICE</h2>
-                                            <p>Invoice: {order?.invoiceNumber}</p>
-                                            <p>Date: {moment(order?.createdAt).format("DD MMM YYYY")}</p>
-                                            <p>Payment: {order?.paymentMethod}</p>
-                                        </div>
-                                    </div>
-
-                                    <div className="flex flex-1 text-[13px]">
-                                        <div className="w-1/2 border-r border-gray-200 p-2">
-                                            <h3 className="font-medium border-b mb-1">Customer</h3>
-                                            <p>Name: {order?.customer?.name}</p>
-                                            <p>Phone: {order?.customer?.phone}</p>
-                                            <p>Address: {order?.shippingInfo?.address}</p>
-                                        </div>
-
-                                        <div className="w-1/2 p-2 flex flex-col justify-between">
-                                            <div>
-                                                <h3 className="font-medium border-b mb-1">Items</h3>
-                                                <ul className="list-disc list-inside">
-                                                    {products.map((item, idx) => (
-                                                        <li key={idx}>
-                                                            {item?.productId?.title} × {item?.quantity}
-                                                        </li>
-                                                    ))}
-                                                </ul>
-                                            </div>
-
-                                            <div className="border-t pt-2 font-bold flex justify-between">
-                                                <span>Total:</span>
-                                                <span>{currencyFormatter(order?.totalPrice)}</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+                                <FullInvoice order={order} />
                             )}
 
                             {/* ================= LABEL INVOICE ================= */}
@@ -208,12 +160,23 @@ export default function BulkOrderPrint() {
             {/* Print CSS */}
             <style>{`
                 @media print {
-                .label-print {
+                    .full-invoice {
+                    margin: 0 auto !important;
                     page-break-after: always;
                     break-after: page;
+                    }
+
+                    .full-invoice:last-child {
+                    page-break-after: auto;
+                    break-after: auto;
+                    }
+
+                    .label-print {
+                    page-break-after: always;
+                    break-after: page;
+                    }
                 }
-                }
-            `}</style>
+                `}</style>
         </div>
     );
 }

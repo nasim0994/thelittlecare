@@ -3,15 +3,10 @@ import { addToCart, buyNow } from "@/redux/features/cart/cartSlice";
 import { useAppDispatch } from "@/redux/hook/hooks";
 import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
-import {
-  AiOutlineMinus,
-  AiOutlinePlus,
-  AiOutlineWhatsApp,
-} from "react-icons/ai";
-import IHeart from "../icons/IHeart";
+import { AiOutlineMinus, AiOutlinePlus } from "react-icons/ai";
 import { currencyFormatter } from "@/utils/currencyFormatter";
-import { Link, useNavigate } from "react-router-dom";
-import { FaFacebookMessenger } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
+import { getDiscountedPrice } from "@/utils/getDiscountedPrice";
 
 export default function VariantModal({
   product,
@@ -22,12 +17,20 @@ export default function VariantModal({
   const navigate = useNavigate();
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [selectedSize, setSelectedSize] = useState<string | null | undefined>(
-    null
+    null,
   );
   const [quantity, setQuantity] = useState<number>(1);
   const [selectedPrice, setSelectedPrice] = useState<number>(0);
   const [selectedStock, setSelectedStock] = useState<number>(0);
   const [selectedSku, setSelectedSku] = useState<string | null>(null);
+
+  const finalPrice = useMemo(() => {
+    return getDiscountedPrice(
+      selectedPrice,
+      product?.discount,
+      product?.discountType,
+    );
+  }, [selectedPrice, product]);
 
   const colors = useMemo(
     () => [
@@ -38,15 +41,15 @@ export default function VariantModal({
               typeof v.color === "string" &&
               v.color.trim() !== "" &&
               typeof v.colorCode === "string" &&
-              v.colorCode.trim() !== ""
+              v.colorCode.trim() !== "",
           )
           .map((v) => [
             v.color as string,
             { color: v.color as string, code: v.colorCode as string },
-          ])
+          ]),
       ).values(),
     ],
-    [product?.variants]
+    [product?.variants],
   );
 
   const sizes = useMemo(
@@ -54,10 +57,10 @@ export default function VariantModal({
       ...new Map(
         product?.variants
           ?.filter((v) => v.size && v.size.trim() !== "")
-          .map((v) => [v.size, v.size])
+          .map((v) => [v.size, v.size]),
       ).values(),
     ],
-    [product?.variants]
+    [product?.variants],
   );
 
   useEffect(() => {
@@ -120,6 +123,7 @@ export default function VariantModal({
       quantity,
       price: selectedPrice,
       discount: product?.discount,
+      discountType: product?.discountType,
       stock: selectedStock,
       size: selectedSize,
       color: selectedColor,
@@ -139,8 +143,10 @@ export default function VariantModal({
             {
               item_id: product?._id,
               item_name: product?.title,
-              price: selectedPrice,
+              item_price: selectedPrice,
               discount: product?.discount,
+              discountType: product?.discountType,
+              price: finalPrice,
               brand: product?.brand,
               category: product?.category?.name,
               variant: selectedSku,
@@ -170,6 +176,7 @@ export default function VariantModal({
       quantity,
       price: selectedPrice,
       discount: product?.discount,
+      discountType: product?.discountType,
       stock: selectedStock,
       size: selectedSize,
       color: selectedColor,
@@ -187,8 +194,10 @@ export default function VariantModal({
             {
               item_id: product?._id,
               item_name: product?.title,
-              price: selectedPrice,
+              item_pprice: selectedPrice,
               discount: product?.discount,
+              discountType: product?.discountType,
+              price: finalPrice,
               brand: product?.brand,
               category: product?.category?.name,
               variant: selectedSku,
@@ -205,12 +214,12 @@ export default function VariantModal({
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-6">
       <div>
         <img
           src={import.meta.env.VITE_BACKEND_URL + product?.thumbnail}
           alt={product?.title}
-          className="w-full h-[80vh] rounded object-cover"
+          className="w-full sm:h-[80vh] rounded object-cover"
           width={400}
           height={400}
           loading="lazy"
@@ -218,39 +227,38 @@ export default function VariantModal({
       </div>
 
       <div>
-        <p className="bg-primary/5 text-primary px-2 py-1 rounded text-sm inline">
+        <p className="bg-primary/5 text-primary px-2 py-1 rounded text-xs sm:text-sm inline">
           {product?.category?.name}
         </p>
 
-        <h2 className="text-2xl text-neutral font-medium mt-2">
+        <h2 className="text-xl sm:text-2xl text-neutral font-medium mt-2">
           {product?.title}
         </h2>
 
         <div className="mt-3 flex flex-wrap gap-4 items-center">
           <div className="border-r pr-3">
-            {product?.discount ?? 0 > 0 ? (
+            {(product?.discount ?? 0 > 0) ? (
               <p className="flex items-center gap-1">
                 <del className="text-neutral-content">
                   {currencyFormatter(selectedPrice)}
                 </del>
-                <span className="font-medium text-2xl">
-                  {currencyFormatter(
-                    selectedPrice -
-                      (selectedPrice * (product?.discount ?? 0)) / 100
-                  )}
+                <span className="font-medium text-lg sm:text-2xl">
+                  {currencyFormatter(finalPrice)}
                 </span>
                 <span className="text-green-600 bg-green-100 text-xs rounded-full px-2 py-1">
-                  {product?.discount}% OFF
+                  {product?.discountType === "percentage"
+                    ? `${product?.discount}% OFF`
+                    : `৳${product?.discount} OFF`}
                 </span>
               </p>
             ) : (
-              <p className="font-medium text-2xl">
+              <p className="font-medium text-lg sm:text-2xl">
                 {currencyFormatter(selectedPrice)}
               </p>
             )}
           </div>
 
-          <p className="text-[15px]">
+          <p className="text-xs sm:text-[15px]">
             <span className="font-medium">Availability:</span>{" "}
             <span
               className={selectedStock > 0 ? "text-neutral" : "text-red-600"}
@@ -290,15 +298,11 @@ export default function VariantModal({
               <AiOutlinePlus />
             </button>
           </div>
-
-          <button>
-            <IHeart />
-          </button>
         </div>
 
         {/* colors */}
         {colors?.length > 0 && (
-          <div className="mt-4 border rounded-xl p-3">
+          <div className="mt-3 border rounded-xl p-3">
             <p className="text-neutral/90 text-sm">Color:</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {colors?.map((color) => (
@@ -324,7 +328,7 @@ export default function VariantModal({
 
         {/* sizes */}
         {sizes?.length > 0 && (
-          <div className="mt-4 border rounded-xl p-3">
+          <div className="mt-3 border rounded-xl p-3">
             <p className="text-neutral/90 text-sm">Size:</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {sizes?.map((size) => (
@@ -358,26 +362,6 @@ export default function VariantModal({
           >
             Buy Now
           </button>
-        </div>
-
-        {/* contact */}
-        <div className="mt-6 border rounded-xl p-3">
-          <h2 className="font-medium text-lg text-center">Contact Us</h2>
-          <div className="mt-4 flex flex-col gap-2">
-            <Link
-              to=""
-              className="flex items-center gap-2 justify-center bg-[#25D366] text-white py-2 rounded hover:bg-[#25D366]/90 duration-300"
-            >
-              <AiOutlineWhatsApp /> WhatsApp
-            </Link>
-
-            <Link
-              to=""
-              className="flex items-center gap-2 justify-center bg-[#0084FF] text-white py-2 rounded hover:bg-[#0084FF]/90 duration-300"
-            >
-              <FaFacebookMessenger /> Messenger
-            </Link>
-          </div>
         </div>
       </div>
     </div>

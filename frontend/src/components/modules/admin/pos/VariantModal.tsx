@@ -8,6 +8,8 @@ import {
 import type { IProduct } from "@/interface/productInterface";
 import { addToPosCart } from "@/redux/features/cart/posCartSlice";
 import { useAppDispatch } from "@/redux/hook/hooks";
+import { currencyFormatter } from "@/utils/currencyFormatter";
+import { getDiscountedPrice } from "@/utils/getDiscountedPrice";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { FiMinusCircle, FiPlusCircle } from "react-icons/fi";
@@ -35,6 +37,7 @@ export default function VariantModal({
   selectedProduct,
 }: VariantModalProps) {
   const discount = product?.discount || 0;
+  const discountType = product?.discountType;
   const dispatch = useAppDispatch();
 
   const [selectedSize, setSelectedSize] = useState<null | string>(null);
@@ -67,7 +70,7 @@ export default function VariantModal({
     }
 
     const findVariant = selectedProduct?.variants?.find(
-      (item: { sku: string }) => item.sku == sku
+      (item: { sku: string }) => item.sku == sku,
     );
 
     if (findVariant) {
@@ -126,13 +129,16 @@ export default function VariantModal({
         title: product?.title,
         thumbnail: product?.thumbnail,
         quantity: selectedQuantity,
-        price: product?.price,
-        discount: product?.discount,
+        price: getDiscountedPrice(
+          product?.price,
+          product?.discount,
+          product?.discountType,
+        ),
         stock: product?.stock,
         size: selectedSize,
         color: selectedColor,
         sku: selectedSku,
-      })
+      }),
     );
 
     setIsModalOpen(false);
@@ -165,12 +171,23 @@ export default function VariantModal({
                 {discount > 0 ? (
                   <>
                     <p className="text-lg">
-                      {selectedPrice - (selectedPrice * discount) / 100}
+                      {currencyFormatter(
+                        getDiscountedPrice(
+                          product?.price,
+                          product?.discount,
+                          product?.discountType,
+                        ),
+                      )}
                     </p>
                     <del className="text-[15px] text-neutral/80">
-                      {selectedPrice}
+                      {currencyFormatter(selectedPrice)}
                     </del>
-                    <p className="text-[15px] text-red-500">{discount}% off</p>
+                    <p className="text-[15px] text-red-500">
+                      {discountType == "flat"
+                        ? currencyFormatter(discount)
+                        : discount + "%"}{" "}
+                      off
+                    </p>
                   </>
                 ) : (
                   <p>{selectedPrice}</p>

@@ -33,7 +33,7 @@ export default function Checkout() {
   const navigate = useNavigate();
   const [shipping, setShipping] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState<IPaymentMethod | null>(
-    null
+    null,
   );
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -50,13 +50,13 @@ export default function Checkout() {
       const finalPrice = getDiscountedPrice(
         item.price,
         item.discount,
-        item.discountType
+        item.discountType,
       );
 
       acc.subTotal += finalPrice * item.quantity;
       return acc;
     },
-    { subTotal: 0 }
+    { subTotal: 0 },
   );
 
   const total = Math.max(subTotal + shipping - couponDiscount, 0);
@@ -82,7 +82,7 @@ export default function Checkout() {
             price: getDiscountedPrice(
               product.price,
               product.discount,
-              product.discountType
+              product.discountType,
             ),
             quantity: product?.quantity,
             item_discount: Number(product?.discount),
@@ -116,7 +116,7 @@ export default function Checkout() {
           price: getDiscountedPrice(
             item?.price,
             item?.discount,
-            item?.discountType
+            item?.discountType,
           ),
           discount: Number(item?.discount),
           discountType: item?.discountType,
@@ -181,7 +181,7 @@ export default function Checkout() {
         price: getDiscountedPrice(
           item?.price,
           item?.discount,
-          item?.discountType
+          item?.discountType,
         ),
       })),
       orderType: "e-commerce",
@@ -216,7 +216,7 @@ export default function Checkout() {
             price: getDiscountedPrice(
               product?.price,
               product?.discount,
-              product?.discountType
+              product?.discountType,
             ),
             quantity: product?.quantity,
             item_discount: Number(product?.discount),
@@ -229,9 +229,10 @@ export default function Checkout() {
       toast.error(
         Array.isArray(res?.error?.data?.error) &&
           res?.error?.data?.error.length > 0
-          ? `${res?.error?.data?.error[0]?.path || ""} ${res?.error?.data?.error[0]?.message || ""
+          ? `${res?.error?.data?.error[0]?.path || ""} ${
+              res?.error?.data?.error[0]?.message || ""
             }`.trim()
-          : res?.error?.data?.message || "Something went wrong!"
+          : res?.error?.data?.message || "Something went wrong!",
       );
       console.log(res);
     }
@@ -336,105 +337,106 @@ export default function Checkout() {
                   const finalPrice = getDiscountedPrice(
                     product?.price,
                     product?.discount,
-                    product?.discountType
+                    product?.discountType,
                   );
 
                   const saved =
                     product?.price * product?.quantity -
                     finalPrice * product?.quantity;
 
-                  return <div
-                    key={i}
-                    className="flex items-center justify-between border-b py-2"
-                  >
-                    <div className="flex items-center gap-2">
-                      <img
-                        src={`${import.meta.env.VITE_BACKEND_URL}/${product?.thumbnail
+                  return (
+                    <div
+                      key={i}
+                      className="flex items-center justify-between border-b py-2"
+                    >
+                      <div className="flex items-center gap-2">
+                        <img
+                          src={`${import.meta.env.VITE_BACKEND_URL}/${
+                            product?.thumbnail
                           }`}
-                        alt={product?.title}
-                        width={80}
-                        height={50}
-                        className="w-12 object-cover"
-                      />
-                      <div>
-                        <h2 className="text-[15px]">{product?.title}</h2>
-                        <div className="mt-1 flex items-center gap-2">
-                          {product?.sku && (
-                            <p className="rounded bg-gray-100 px-2 py-1 text-xs">
-                              sku: {product?.sku}
-                            </p>
-                          )}
-                          <div className="flex items-center border text-xs rounded px-3 py-px gap-2 bg-gray-100">
-                            <button
-                              onClick={() =>
-                                dispatch(
-                                  changeQuantity({
-                                    _id: product?._id,
-                                    quantity: product?.quantity - 1,
-                                    sku: product?.sku,
-                                  })
-                                )
-                              }
-                            >
-                              <AiOutlineMinus />
-                            </button>
-                            <input
-                              type="number"
-                              value={product?.quantity}
-                              onChange={(e) => {
-                                dispatch(
-                                  changeQuantity({
-                                    _id: product?._id,
-                                    quantity: Number(e.target.value),
-                                    sku: product?.sku,
-                                  })
-                                );
-                              }}
-                              style={{
-                                width: "40px",
-                                padding: "3px",
-                                border: "none",
-                                textAlign: "center",
-                                MozAppearance: "textfield",
-                                fontSize: "12px",
-                              }}
-                              className="hide_number_input_arrow"
-                            />
-                            <button
-                              onClick={() =>
-                                dispatch(
-                                  changeQuantity({
-                                    _id: product?._id,
-                                    quantity: product?.quantity + 1,
-                                    sku: product?.sku,
-                                  })
-                                )
-                              }
-                            >
-                              <AiOutlinePlus />
-                            </button>
-                          </div>
-                          <p>
-                            {currencyFormatter(
-                              finalPrice * product.quantity
+                          alt={product?.title}
+                          width={80}
+                          height={50}
+                          className="w-12 object-cover"
+                        />
+                        <div>
+                          <h2 className="text-[15px]">{product?.title}</h2>
+                          <div className="mt-1 flex items-center gap-2">
+                            {product?.sku && (
+                              <p className="rounded bg-gray-100 px-2 py-1 text-xs">
+                                sku: {product?.sku}
+                              </p>
                             )}
-                          </p>
-                          {saved > 0 && (
-                            <span className="bg-green-50 text-green-500 px-1 py-[2px] rounded text-[11px]">
-                              save {currencyFormatter(saved)}
-                            </span>
-                          )}
+                            <div className="flex items-center border text-xs rounded px-3 py-px gap-2 bg-gray-100">
+                              <button
+                                onClick={() =>
+                                  dispatch(
+                                    changeQuantity({
+                                      _id: product?._id,
+                                      quantity: product?.quantity - 1,
+                                      sku: product?.sku,
+                                    }),
+                                  )
+                                }
+                              >
+                                <AiOutlineMinus />
+                              </button>
+                              <input
+                                type="number"
+                                value={product?.quantity}
+                                onChange={(e) => {
+                                  dispatch(
+                                    changeQuantity({
+                                      _id: product?._id,
+                                      quantity: Number(e.target.value),
+                                      sku: product?.sku,
+                                    }),
+                                  );
+                                }}
+                                style={{
+                                  width: "40px",
+                                  padding: "3px",
+                                  border: "none",
+                                  textAlign: "center",
+                                  MozAppearance: "textfield",
+                                  fontSize: "12px",
+                                }}
+                                className="hide_number_input_arrow"
+                              />
+                              <button
+                                onClick={() =>
+                                  dispatch(
+                                    changeQuantity({
+                                      _id: product?._id,
+                                      quantity: product?.quantity + 1,
+                                      sku: product?.sku,
+                                    }),
+                                  )
+                                }
+                              >
+                                <AiOutlinePlus />
+                              </button>
+                            </div>
+                            <p>
+                              {currencyFormatter(finalPrice * product.quantity)}
+                            </p>
+                            {saved > 0 && (
+                              <span className="bg-green-50 text-green-500 px-1 py-[2px] rounded text-[11px]">
+                                save {currencyFormatter(saved)}
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    <button
-                      onClick={() => dispatch(removeFromCart(product))}
-                      className="text-neutral/80 hover:text-red-600 duration-300"
-                    >
-                      <AiOutlineDelete className="text-lg" />
-                    </button>
-                  </div>
+                      <button
+                        onClick={() => dispatch(removeFromCart(product))}
+                        className="text-neutral/80 hover:text-red-600 duration-300"
+                      >
+                        <AiOutlineDelete className="text-lg" />
+                      </button>
+                    </div>
+                  );
                 })}
               </div>
 
@@ -484,7 +486,7 @@ export default function Checkout() {
 
               <div className="mt-3">
                 {paymentMethod?.type === "cod" ||
-                  paymentMethod?.type === "manual" ? (
+                paymentMethod?.type === "manual" ? (
                   <button
                     onClick={handlePlaceOrder}
                     className="bg-primary text-base-100 py-2 rounded flex justify-center w-full"

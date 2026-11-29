@@ -20,7 +20,7 @@ export default function MainHeader() {
   const [profileDropdown, setProfileDropdown] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
-  const { data } = useGetLogosQuery({});
+  const { data, isLoading } = useGetLogosQuery({});
   const logo = data?.data;
 
   const image =
@@ -66,7 +66,11 @@ export default function MainHeader() {
           <div className="md:w-1/4 flex">
             <Link to="/">
               <img
-                src={import.meta.env.VITE_BACKEND_URL + logo?.logo}
+                src={
+                  isLoading
+                    ? "/images/logo.jpg"
+                    : import.meta.env.VITE_BACKEND_URL + logo?.logo
+                }
                 alt="Logo"
                 className="w-36 sm:w-44 max-h-14"
               />

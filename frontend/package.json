@@ -1,6 +1,6 @@
 {
-  "name": "thecyanbd",
-  "homepage": "https://thecyanbd.com",
+  "name": "thelittlecare",
+  "homepage": "https://thelittlecare.com",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -11,7 +11,7 @@
     "preview": "vite preview"
   },
   "keywords": [
-    "thecyanbd"
+    "thelittlecare"
   ],
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

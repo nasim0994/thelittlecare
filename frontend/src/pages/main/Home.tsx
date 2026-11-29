@@ -1,11 +1,14 @@
+import { lazy, Suspense } from "react";
+import usePageView from "@/hooks/usePageView";
 import Banner from "@/components/modules/home/Banner";
 import BannerCategories from "@/components/modules/home/BannerCategories";
-// import Categories from "@/components/modules/home/Categories";
-import CategoryWiseProducts from "@/components/modules/home/CategoryWiseProducts";
+const CategoryWiseProducts = lazy(
+  () => import("@/components/modules/home/CategoryWiseProducts"),
+);
 import FeaturedProducts from "@/components/modules/home/FeaturedProducts";
 import Features from "@/components/modules/home/Features";
 import ShopBanner from "@/components/modules/home/ShopBanner";
-import usePageView from "@/hooks/usePageView";
+import ProductSectionSkeleton from "@/components/shared/Skeleton/CategoryProductSkeleton";
 
 export default function Home() {
   usePageView("Home");
@@ -14,10 +17,11 @@ export default function Home() {
     <>
       <Banner />
       <BannerCategories />
-      {/* <Categories /> */}
       <FeaturedProducts />
       <ShopBanner />
-      <CategoryWiseProducts />
+      <Suspense fallback={<ProductSectionSkeleton />}>
+        <CategoryWiseProducts />
+      </Suspense>
       <Features />
     </>
   );
